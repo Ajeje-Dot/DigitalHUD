@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- refs\ holds what this mod compiles against: compila.ps1 fills it. Never hand it out. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>1.0.0</Version>
+    <AssemblyName>DigitalHUD</AssemblyName>
+    <RootNamespace>DigitalHUD</RootNamespace>
+    <PathMap>$(MSBuildProjectDirectory)=.</PathMap>
+    <Refs>$(MSBuildThisFileDirectory)..\..\refs\</Refs>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Torpedia" HintPath="$(Refs)Torpedia.dll" Private="false" />
+    <Reference Include="$(Refs)Brutal.*.dll" Private="false" />
+    <Reference Include="TorpediaML.Loader" HintPath="$(Refs)TorpediaML.Loader.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(Refs)0Harmony.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CopyToMod" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildThisFileDirectory)..\..\mod\Code" />
+  </Target>
+
+</Project>
