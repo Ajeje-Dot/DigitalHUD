@@ -4,7 +4,7 @@
 
 A digital HUD for Torpedia. The Ballast Tanks, Battery, Helm, Minimap and Sonar panels share one style, and the numbers you actually need are right there.
 
-Version 1.0.0. Made for Torpedia 0.1.6091 and [TorpediaML](https://github.com/NitroEvil/TorpediaML) 0.6.0.
+Version 1.0.1. Made for Torpedia 0.1.6091 and [TorpediaML](https://github.com/NitroEvil/TorpediaML) 0.6.0.
 
 It only reads the game: nothing in your vessel or your save changes.
 
@@ -18,6 +18,7 @@ It only reads the game: nothing in your vessel or your save changes.
 | Hull rating, Seabed | Always light blue: they are there to compare with |
 | VS | Vertical speed |
 | Trim | Green arrow up, red arrow down, white for neutral |
+| AUTO | Only with an Advanced Helm, which holds your depth by itself when the trim is almost zero. Grey outline: not holding. Filled green: holding. The game only does it while someone operates the helm. It is a light, not a button: the game has no switch for it |
 
 Strain is the real pressure on the weakest piece of hull. The hull rating is the game's own estimate for the weakest material: depth is measured near the middle of the vessel, and its lowest parts are deeper, so a tall one can reach 100% well before that number. Trust the strain.
 

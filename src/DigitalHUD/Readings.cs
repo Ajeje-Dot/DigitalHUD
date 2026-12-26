@@ -46,6 +46,8 @@ internal sealed class Readings
     internal readonly FuelReader Fuel = new();
 
     private long _vessel;
+    private AutoTrim _loggedAuto = AutoTrim.Missing;
+    private double _nextAutoLog;
     private double _nextRefresh;
     private double _smoothedAt;
     private float _smoothBalance;
@@ -74,6 +76,7 @@ internal sealed class Readings
         ReadPower(vessel, sameVessel);
         ReadDepth(vessel);
         ReadBuoyancy(vessel);
+        ReadAutoTrim(vessel);
         LogChange(now);
     }
 
@@ -250,6 +253,60 @@ internal sealed class Readings
         return World.ScanForTerrainSurface(new(middle, surface), new(0f, -1f), surface - terrain.WorldMinY) is { } ground
             ? surface - ground.Y
             : null;
+    }
+
+    internal enum AutoTrim
+    {
+        Missing,
+        Idle,
+        Holding
+    }
+
+    /// <summary>What the automatic stabilization of an Advanced Helm is doing.</summary>
+    internal AutoTrim Auto { get; private set; }
+
+    private const float HOLDS_TONNES = 0.05f, HOLDS_SPEED = 0.05f;
+
+    /// <summary>
+    /// The game has no switch and no light for it: with a sailor at a working helm, no winch pulling and no dive planes in use,
+    /// it cancels a buoyancy under 0.05 t and a vertical speed under 0.05 m/s. The same conditions as in its own step.
+    /// </summary>
+    private void ReadAutoTrim(Submarine vessel)
+    {
+        Helm? helm = vessel.Helm;
+        if (!helm || !helm!.CanAutoTrim)
+        {
+            Auto = AutoTrim.Missing;
+        }
+        else
+        {
+            bool holding = vessel.HasHelmsman && helm.IsOnAndPowered && !vessel.IsSettling
+                && MathF.Abs(vessel.BuoyancyForce) <= HOLDS_TONNES && MathF.Abs(vessel.VerticalSpeed) <= HOLDS_SPEED
+                && MathF.Abs(vessel.LastThrustApplied.Y) <= float.Epsilon && !WinchPulls(vessel);
+            Auto = holding ? AutoTrim.Holding : AutoTrim.Idle;
+        }
+        double now = GameTime.UnscaledElapsedTime;
+        if (Auto != _loggedAuto && (now >= _nextAutoLog || now < _nextAutoLog - 10))
+        {
+            _nextAutoLog = now + 5;
+            _loggedAuto = Auto;
+            string why = Auto == AutoTrim.Missing ? "this helm has none" : Auto == AutoTrim.Holding ? "holding"
+                : !vessel.HasHelmsman ? "off, nobody at the helm" : !helm!.IsOnAndPowered ? "off, helm without power"
+                : $"off, trim {vessel.BuoyancyForce:0.00} t, vertical speed {vessel.VerticalSpeed:0.00} m/s";
+            Log?.Invoke($"[hud] automatic stabilization: {why}.");
+        }
+    }
+
+    private static bool WinchPulls(Submarine vessel)
+    {
+        foreach (Device device in vessel.Devices)
+        {
+            if (device is Winch { IsRetracting: true })
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void ReadBuoyancy(Submarine vessel)

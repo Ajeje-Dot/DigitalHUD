@@ -1,7 +1,7 @@
 id = "digitalhud"
 name = "DigitalHUD"
-version = "1.0.0"
-version_message = "First release. It only reads the game: you can add it to any save and remove it whenever you like."
+version = "1.0.1"
+version_message = "New AUTO light under the trim: with an Advanced Helm it tells when the automatic stabilization is holding your depth."
 author = "ajeje"
 description = "Your gauges, but digital. Ballast Tanks, Battery, Helm, Minimap and Sonar in one style, with the answers beside them: how deep you can go, how hard the hull is pressed, how long the batteries and the fuel of the running generators will last, a depth scale and the cave entrances you have seen on the minimap."
 assets = [

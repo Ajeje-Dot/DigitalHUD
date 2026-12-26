@@ -95,6 +95,21 @@ internal readonly struct Display
         TextStyles.Paint(_draw, TextStyle.Small, new float2(end + Px(5f), MathF.Round(digitsTop + digits - TextStyles.Size(TextStyle.Small))), in _dim, cell.Unit.AsSpan().Trim());
     }
 
+    /// <summary>A light under the glass, against its right edge: grey with an outline, or filled when lit. No value can push it out.</summary>
+    internal void Lamp(string text, float captionTop, bool lit, in DialPaint paint)
+    {
+        float x1 = Right, x0 = MathF.Round(x1 - TextStyles.Width(TextStyle.Label, text) - Px(12f));
+        float middle = MathF.Round(captionTop + TextStyles.Size(TextStyle.Label) * 0.5f), half = Px(8f);
+        uint face = Solid(paint.Face), rim = lit ? Ink(ValueTone.Positive) : Faded(paint.Paint, 0.7f);
+        Segments.Box(_draw, x0, middle - half, x1, middle + half, rim, 3f * _scale);
+        if (!lit)
+        {
+            Segments.Box(_draw, x0 + Hair, middle - half + Hair, x1 - Hair, middle + half - Hair, face, 2f * _scale);
+        }
+        TextColours ink = new(lit ? face : Faded(paint.Paint, 0.85f), 0u, 0u, 0u);
+        TextStyles.Paint(_draw, TextStyle.Label, new float2(x0 + Px(6f), MathF.Round(middle - TextStyles.Size(TextStyle.Label) * 0.5f)), in ink, text);
+    }
+
     /// <returns>Where the number starts.</returns>
     private float Pair(string number, string unit, float right, float digitsTop, float digits, ValueTone tone)
     {

@@ -145,5 +145,9 @@ internal static class BallastDisplay
         }
         HelmDialsUi.DialCellLayout caption = first with { Centre = new float2((first.Left + last.Left + last.Width) * 0.5f, first.Centre.Y) };
         HelmDialsUi.Caption(draw, in caption, "Depth & hull");
+        if (Readings.Shared.Auto is var auto and not Readings.AutoTrim.Missing)
+        {
+            screen.Lamp("AUTO", first.CaptionTop, auto == Readings.AutoTrim.Holding, in paint);
+        }
     }
 }
